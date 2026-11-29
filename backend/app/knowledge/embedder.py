@@ -18,9 +18,9 @@ def get_embeddings() -> OpenAIEmbeddings:
 
     if not settings.EMBEDDING_API_KEY:
         raise ValueError(
-            "EMBEDDING_API_KEY 未配置。请在 .env 中设置嵌入 API Key。\n"
-            "推荐使用阿里云 DashScope：https://dashscope.console.aliyun.com/\n"
-            "或使用任何 OpenAI 兼容的嵌入服务。"
+            "EMBEDDING_API_KEY 未配置。请设置系统环境变量 QWEN_API_KEY"
+            "（会由 config.py 校验器自动映射），或在 .env 中直接填写 EMBEDDING_API_KEY。\n"
+            "默认使用千问 maas 聚合端点，也兼容任何 OpenAI 兼容的嵌入服务。"
         )
 
     return OpenAIEmbeddings(

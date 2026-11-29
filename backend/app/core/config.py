@@ -68,10 +68,12 @@ class Settings(BaseSettings):
     # unresolved，强制走一轮"打回重生成"，用于演示审核回环与对抗辩论。
     MOCK_STRICT_REVIEW: bool = False
 
-    # 嵌入模型 API（OpenAI 兼容接口）
-    EMBEDDING_BASE_URL: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    EMBEDDING_API_KEY: str = ""  # 阿里云 DashScope API Key
-    EMBEDDING_MODEL: str = "text-embedding-v3"
+    # 嵌入模型 API（OpenAI 兼容接口，千问 maas 聚合端点）
+    EMBEDDING_BASE_URL: str = "https://maas.qianwenaiapi.com/compatible-mode/v1"
+    EMBEDDING_API_KEY: str = ""
+    EMBEDDING_MODEL: str = "qwen3.7-text-embedding-flash"
+    # 统一密钥入口：优先读系统环境变量 QWEN_API_KEY，EMBEDDING_API_KEY 保留兼容
+    QWEN_API_KEY: str = ""
 
     # ChromaDB
     CHROMA_PERSIST_DIR: str = "./chroma_db"
@@ -120,6 +122,13 @@ class Settings(BaseSettings):
         """统一密钥入口：系统环境变量 DEEPSEEK_API_KEY 优先，LLM_API_KEY 保留兼容回退。"""
         if self.DEEPSEEK_API_KEY:
             self.LLM_API_KEY = self.DEEPSEEK_API_KEY
+        return self
+
+    @model_validator(mode="after")
+    def _apply_shared_qwen_key(self) -> "Settings":
+        """统一密钥入口：系统环境变量 QWEN_API_KEY 优先，EMBEDDING_API_KEY 保留兼容回退。"""
+        if self.QWEN_API_KEY:
+            self.EMBEDDING_API_KEY = self.QWEN_API_KEY
         return self
 
 

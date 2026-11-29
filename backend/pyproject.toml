@@ -30,7 +30,8 @@ dependencies = [
     "bcrypt>=5.0.0",
     "python-multipart>=0.0.32",
     # 向量数据库与混合检索（BM25 关键词召回 + 中文分词）
-    "chromadb>=1.5.9",
+    # chromadb <1.0：1.x 的 rust sqlite 绑定在 Windows 上建库后二次打开必失败（code: 14）
+    "chromadb>=0.6.3,<1.0",
     "rank-bm25>=0.2.2",
     "jieba>=0.42.1",
     # 工具
