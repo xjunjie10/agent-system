@@ -28,6 +28,21 @@ ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "admin123")
 
 
+# ── 第 0 步：建表（幂等）──
+# 容器首次启动时 setup.py 先于应用 lifespan 执行，此时库内无表；
+# 显式 create_all 保证 admin 创建与后续流程不依赖"应用已启动过一次"。
+async def create_tables():
+    # 包级导入：经 app/models/__init__.py 注册全部模型类，确保 metadata 完整
+    from app.models import Base, engine
+
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    # 终结池内连接：engine 在导入期创建，后续 create_admin 换了新事件循环，
+    # 若不复位池，asyncpg 连接会"attached to a different loop"
+    await engine.dispose()
+    print("  [完成] 数据库表已就绪（create_all，幂等）")
+
+
 # ── 第 1 步：创建管理员账号 ──
 async def create_admin():
     from app.core.auth import hash_password
@@ -95,6 +110,11 @@ def main():
     print("=" * 60)
     print("  领域知识个性化生成系统 — 一键部署初始化")
     print("=" * 60)
+
+    # Step 0
+    print("\n[0/2] 创建数据库表")
+    print("-" * 40)
+    asyncio.run(create_tables())
 
     # Step 1
     print("\n[1/2] 创建管理员账号")
